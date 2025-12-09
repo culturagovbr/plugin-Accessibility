@@ -14,6 +14,24 @@ class Plugin extends \MapasCulturais\Plugin
         parent::__construct($config);
     }
 
+    /**
+     * Verifica se o ícone de acessibilidade está habilitado no tema atual
+     *
+     * @return bool
+     */
+    public static function isIconEnabled(): bool
+    {
+        $app = App::i();
+        $plugin = $app->config['plugins']['Accessibility'] ?? [];
+
+        // Preservando comportamento padrão do plugin
+        if (!isset($plugin['config'])) {
+            return true;
+        }
+
+        return isset($plugin['config']['icon_enabled']) && $plugin['config']['icon_enabled']();   
+    }
+
     public function _init()
     {
         $app = App::i();
@@ -34,13 +52,15 @@ class Plugin extends \MapasCulturais\Plugin
             $this->part('accessibility/controls-itens');
         });
 
-        $app->hook('component(mc-icon).iconset', function(&$iconset){
-            $iconset['access_accessibility'] = "carbon:accessibility-alt";
-            $iconset['access_adjust'] = "typcn:adjust-contrast";
-            $iconset['access_plus'] = "ei:plus";
-            $iconset['access_minus'] = "ei:minus";
-            $iconset['access_close'] = "ei:close-o";
-        });
+        if (self::isIconEnabled()) {
+            $app->hook('component(mc-icon).iconset', function (&$iconset) {
+                $iconset['access_accessibility'] = "carbon:accessibility-alt";
+                $iconset['access_adjust'] = "typcn:adjust-contrast";
+                $iconset['access_plus'] = "ei:plus";
+                $iconset['access_minus'] = "ei:minus";
+                $iconset['access_close'] = "ei:close-o";
+            });
+        }
     }
     /**
      * Registra os controladores e metadados das entidades
@@ -49,10 +69,7 @@ class Plugin extends \MapasCulturais\Plugin
      */
     public function register()
     {
-        $app = App::i();
-
-       
-             
+        $app = App::i();             
     }
 }
 ?>
